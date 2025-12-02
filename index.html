@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Travel Place Management</title>
+    <!-- Bootstrap 5.3 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #4361ee;
+            --secondary: #3f37c9;
+            --success: #4cc9f0;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --sidebar: #2c3e50;
+            --sidebar-hover: #34495e;
+        }
+        
+        * {
+            font-family: 'Pussels', 'Poppins', sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fb;
+            overflow-x: hidden;
+        }
+        
+        /* Login Page */
+        .login-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .login-card {
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .login-header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .login-form {
+            padding: 40px;
+        }
+        
+        .login-form .form-control {
+            border-radius: 10px;
+            padding: 12px 15px;
+            margin-bottom: 20px;
+            border: 1px solid #dee2e6;
+        }
+        
+        .login-btn {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border: none;
+            padding: 12px;
+            border-radius: 10px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .login-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(67, 97, 238, 0.4);
+        }
+        
+        /* Dashboard */
+        .dashboard-container {
+            display: flex;
+            min-height: 100vh;
+        }
+        
+        .sidebar {
+            width: 250px;
+            background: var(--sidebar);
+            color: white;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            transition: all 0.3s;
+            z-index: 1000;
+        }
+        
+        .sidebar-header {
+            padding: 25px 20px;
+            border-bottom: 1px solid #3a506b;
+        }
+        
+        .sidebar-brand {
+            font-size: 1.5rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .sidebar-brand i {
+            color: var(--success);
+        }
+        
+        .nav-link {
+            color: #ecf0f1;
+            padding: 12px 20px;
+            margin: 5px 0;
+            border-radius: 8px;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .nav-link:hover, .nav-link.active {
+            background: var(--sidebar-hover);
+            color: white;
+        }
+        
+        .main-content {
+            flex: 1;
+            margin-left: 250px;
+            padding: 20px;
+        }
+        
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 20px;
+            background: white;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        
+        .stats-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        
+        .stats-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .stats-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 15px;
+        }
+        
+        .places-table thead th {
+            background: #f8f9fa;
+            font-weight: 600;
+        }
+        
+        .places-table tbody tr:hover {
+            background: #f8f9fa;
+        }
+        
+        /* Form Page */
+        .form-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+        }
+        
+        .form-header {
+            margin-bottom: 25px;
+            text-align: center;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-control, .form-select {
+            border-radius: 10px;
+            padding: 12px 15px;
+            border: 1px solid #dee2e6;
+        }
+        
+        .btn-form {
+            padding: 12px 25px;
+            border-radius: 10px;
+            font-weight: 600;
+        }
+        
+        .btn-cancel {
+            background: #f1f3f5;
+            color: var(--dark);
+            border: none;
+        }
+        
+        .btn-submit {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            border: none;
+        }
+        
+        /* Detail View */
+        .detail-card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+        }
+        
+        .detail-header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 25px;
+        }
+        
+        .detail-body {
+            padding: 30px;
+        }
+        
+        .detail-row {
+            display: flex;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .detail-label {
+            width: 30%;
+            font-weight: 600;
+            color: #495057;
+        }
+        
+        .detail-value {
+            width: 70%;
+        }
+        
+        /* Responsive */
+        @media (max-width: 992px) {
+            .sidebar {
+                width: 70px;
+            }
+            .sidebar .sidebar-brand span,
+            .sidebar .nav-text {
+                display: none;
+            }
+            .sidebar .nav-link {
+                justify-content: center;
+            }
+            .main-content {
+                margin-left: 70px;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .login-card {
+                max-width: 100%;
+            }
+            .stats-card {
+                margin-bottom: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation between screens -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary mb-4">
+        <div class="container">
+            <a class="navbar-brand" href="#">
+                <i class="bi bi-globe me-2"></i>Travel Place Management
+            </a>
+            <div class="navbar-nav ms-auto">
+                <a class="nav-link" href="#login">Login</a>
+                <a class="nav-link" href="#dashboard">Dashboard</a>
+                <a class="nav-link" href="#details">Details</a>
+                <a class="nav-link" href="#add-form">Add Place</a>
+                <a class="nav-link" href="#edit-form">Edit Place</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Login Page -->
+    <section id="login" class="login-container">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-lg-5">
+                    <div class="login-card">
+                        <div class="login-header">
+                            <h2>Welcome!</h2>
+                            <p>Travel Place Management</p>
+                        </div>
+                        <div class="login-form">
+                            <form>
+                                <div class="mb-3">
+                                    <label for="email" class="form-label">Email Address</label>
+                                    <input type="email" class="form-control" id="email" placeholder="Enter your email">
+                                </div>
+                                <div class="mb-3">
+                                    <label for="password" class="form-label">Password</label>
+                                    <input type="password" class="form-control" id="password" placeholder="Enter your password">
+                                </div>
+                                <div class="d-flex justify-content-between mb-3">
+                                    <div class="form-check">
+                                        <input type="checkbox" class="form-check-input" id="remember">
+                                        <label class="form-check-label" for="remember">Remember me</label>
+                                    </div>
+                                    <a href="#" class="text-decoration-none">Forgot password?</a>
+                                </div>
+                                <button type="submit" class="btn login-btn w-100">Sign In</button>
+                            </form>
+                            <div class="text-center mt-3">
+                                <p>Don't have an account? <a href="#" class="text-decoration-none">Sign up</a></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Dashboard -->
+    <section id="dashboard" style="display:none;">
+        <div class="dashboard-container">
+            <!-- Sidebar -->
+            <div class="sidebar">
+                <div class="sidebar-header">
+                    <div class="sidebar-brand">
+                        <i class="bi bi-globe2"></i>
+                        <span>Travel Place Management</span>
+                    </div>
+                </div>
+                <ul class="nav flex-column p-3">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="#">
+                            <i class="bi bi-house-door"></i>
+                            <span class="nav-text">Dashboard</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#">
+                            <i class="bi bi-geo-alt"></i>
+                            <span class="nav-text">Places</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#">
+                            <i class="bi bi-bookmark"></i>
+                            <span class="nav-text">Favorites</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#">
+                            <i class="bi bi-people"></i>
+                            <span class="nav-text">Users</span>
+                        </a>
+                    </li>
+                    <li class="nav-item mt-4">
+                        <a class="nav-link" href="#">
+                            <i class="bi bi-gear"></i>
+                            <span class="nav-text">Settings</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#">
+                            <i class="bi bi-box-arrow-right"></i>
+                            <span class="nav-text">Logout</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Main Content -->
+            <div class="main-content">
+                <div class="topbar">
+                    <h3>Dashboard</h3>
+                    <div class="d-flex align-items-center">
+                        <div class="me-3">
+                            <i class="bi bi-bell" style="font-size: 1.5rem; color: #495057;"></i>
+                        </div>
+                        <div class="dropdown">
+                            <a href="#" class="d-flex align-items-center text-decoration-none dropdown-toggle" data-bs-toggle="dropdown">
+                                <div class="avatar rounded-circle bg-primary text-white d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
+                                    <span>R</span>
+                                </div>
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                <li><a class="dropdown-item" href="#">Profile</a></li>
+                                <li><a class="dropdown-item" href="#">Settings</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item" href="#">Logout</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row mb-4">
+                    <div class="col-md-3">
+                        <div class="stats-card">
+                            <div class="stats-icon bg-primary text-white">
+                                <i class="bi bi-geo-alt fs-4"></i>
+                            </div>
+                            <h4>50</h4>
+                            <p>Total Places</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stats-card">
+                            <div class="stats-icon bg-success text-white">
+                                <i class="bi bi-bookmark-check fs-4"></i>
+                            </div>
+                            <h4>42</h4>
+                            <p>Favorites</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stats-card">
+                            <div class="stats-icon bg-warning text-white">
+                                <i class="bi bi-people fs-4"></i>
+                            </div>
+                            <h4>18</h4>
+                            <p>Users</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stats-card">
+                            <div class="stats-icon bg-info text-white">
+                                <i class="bi bi-clock fs-4"></i>
+                            </div>
+                            <h4>5</h4>
+                            <p>New This Week</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5>Recent Places</h5>
+                        <button class="btn btn-primary">
+                            <i class="bi bi-plus me-1"></i>Add New Place
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-hover places-table">
+                                <thead>
+                                    <tr>
+                                        <th>Place</th>
+                                        <th>Location</th>
+                                        <th>Category</th>
+                                        <th>Rating</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <div class="bg-light rounded me-3" style="width: 50px; height: 50px;"></div>
+                                                <div>Royal Palace</div>
+                                            </div>
+                                        </td>
+                                        <td>Phnom Penh, Cambodia</td>
+                                        <td>Historical</td>
+                                        <td>★★★★★</td>
+                                        <td><span class="badge bg-success">Active</span></td>
+                                        <td>
+                                            <button class="btn btn-sm btn-outline-primary me-2">
+                                                <i class="bi bi-eye"></i>
+                                            </button>
+                                            <button class="btn btn-sm btn-outline-secondary">
+                                                <i class="bi bi-pencil"></i>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <div class="bg-light rounded me-3" style="width: 50px; height: 50px;"></div>
+                                                <div>National Museum</div>
+                                            </div>
+                                        </td>
+                                        <td>Phnom Penh, Cambodia</td>
+                                        <td>Natural Wonder</td>
+                                        <td>★★★★☆</td>
+                                        <td><span class="badge bg-success">Active</span></td>
+                                        <td>
+                                            <button class="btn btn-sm btn-outline-primary me-2">
+                                                <i class="bi bi-eye"></i>
+                                            </button>
+                                            <button class="btn btn-sm btn-outline-secondary">
+                                                <i class="bi bi-pencil"></i>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <div class="bg-light rounded me-3" style="width: 50px; height: 50px;"></div>
+                                                <div>Wat Phnom</div>
+                                            </div>
+                                        </td>
+                                        <td>Phnom Penh, Cambodia</td>
+                                        <td>Historical Site</td>
+                                        <td>★★★★★</td>
+                                        <td><span class="badge bg-warning">Pending</span></td>
+                                        <td>
+                                            <button class="btn btn-sm btn-outline-primary me-2">
+                                                <i class="bi bi-eye"></i>
+                                            </button>
+                                            <button class="btn btn-sm btn-outline-secondary">
+                                                <i class="bi bi-pencil"></i>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Details View -->
+    <section id="details" style="display:none;">
+        <div class="container py-5">
+            <div class="detail-card">
+                <div class="detail-header">
+                    <h2>Royal Palace, Phnom Penh</h2>
+                    <p>One of the most beautiful Royal Palace in the Phnom Penh, Cambodia</p>
+                </div>
+                <div class="detail-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <img src="https://www.novotelphnompenhbkk1.com/wp-content/uploads/sites/53/2023/08/royal-palace-1920x1200.jpg" 
+                                 class="img-fluid rounded" alt="Royal Palace">
+                        </div>
+                        <div class="col-md-6">
+                            <div class="detail-row">
+                                <div class="detail-label">Location:</div>
+                                <div class="detail-value">Phnom Penh, Cambodia</div>
+                            </div>
+                            <div class="detail-row">
+                                <div class="detail-label">Category:</div>
+                                <div class="detail-value">Historical</div>
+                            </div>
+                            <div class="detail-row">
+                                <div class="detail-label">Best Time to Visit:</div>
+                                <div class="detail-value">May to October</div>
+                            </div>
+                            <div class="detail-row">
+                                <div class="detail-label">Rating:</div>
+                                <div class="detail-value">
+                                    <span class="text-warning">★★★★★</span> (4.9/5 from 1,248 reviews)
+                                </div>
+                            </div>
+                            <div class="detail-row">
+                                <div class="detail-label">Status:</div>
+                                <div class="detail-value">
+                                    <span class="badge bg-success">Active</span>
+                                </div>
+                            </div>
+                            <div class="detail-row">
+                                <div class="detail-label">Description:</div>
+                                <div class="detail-value">
+                                    "Phnom Penh, Cambodia busy capital, sits at the junction of the Mekong and Tonlé Sap rivers. It was a hub for both the Khmer Empire and French colonialists. On its walkable riverfront, lined with parks, restaurants and bars, are the ornate Royal Palace, Silver Pagoda and the National Museum, displaying artifacts from around the country. At the city’s heart is the massive, art deco Central Market."
+                                </div>
+                            </div>
+                            <div class="mt-4">
+                                <button class="btn btn-primary me-2">
+                                    <i class="bi bi-pencil me-1"></i>Edit Place
+                                </button>
+                                <button class="btn btn-outline-danger">
+                                    <i class="bi bi-trash me-1"></i>Delete
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Add Place Form -->
+    <section id="add-form" style="display:none;">
+        <div class="container py-5">
+            <div class="form-container">
+                <div class="form-header">
+                    <h2>Add New Travel Place</h2>
+                    <p class="text-muted">Fill in the details for the new destination</p>
+                </div>
+                <form>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="placeName" class="form-label">Place Name</label>
+                                <input type="text" class="form-control" id="placeName" placeholder="Enter place name">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="location" class="form-label">Location</label>
+                                <input type="text" class="form-control" id="location" placeholder="City, Country">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="category" class="form-label">Category</label>
+                                <select class="form-select" id="category">
+                                    <option selected>Select category</option>
+                                    <option>Historical</option>
+                                    <option>Natural Wonder</option>
+                                    <option>Historical Site</option>
+                                    <option>Cultural Site</option>
+                                    <option>Adventure</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="rating" class="form-label">Rating</label>
+                                <select class="form-select" id="rating">
+                                    <option selected>Select rating</option>
+                                    <option>★★★★★ (5/5)</option>
+                                    <option>★★★★☆ (4/5)</option>
+                                    <option>★★★☆☆ (3/5)</option>
+                                    <option>★★☆☆☆ (2/5)</option>
+                                    <option>★☆☆☆☆ (1/5)</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="description" class="form-label">Description</label>
+                        <textarea class="form-control" id="description" rows="4" placeholder="Enter description..."></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="image" class="form-label">Upload Image</label>
+                        <input type="file" class="form-control" id="image">
+                    </div>
+                    
+                    <div class="d-flex justify-content-end mt-4">
+                        <button type="button" class="btn btn-cancel me-2">Cancel</button>
+                        <button type="submit" class="btn btn-submit">Add Place</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- Edit Place Form -->
+    <section id="edit-form" style="display:none;">
+        <div class="container py-5">
+            <div class="form-container">
+                <div class="form-header">
+                    <h2>Edit Travel Place</h2>
+                    <p class="text-muted">Update details for Phnom Penh, Cambodia</p>
+                </div>
+                <form>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="editPlaceName" class="form-label">Place Name</label>
+                                <input type="text" class="form-control" id="editPlaceName" value="Royal Palace">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="editLocation" class="form-label">Location</label>
+                                <input type="text" class="form-control" id="editLocation" value="Phnom Penh, Cambodia">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="editCategory" class="form-label">Category</label>
+                                <select class="form-select" id="editCategory">
+                                    <option>Historical</option>
+                                    <option>Natural Wonder</option>
+                                    <option>Historical Site</option>
+                                    <option>Cultural Site</option>
+                                    <option>Adventure</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="editRating" class="form-label">Rating</label>
+                                <select class="form-select" id="editRating">
+                                    <option>★★★★★ (5/5)</option>
+                                    <option>★★★★☆ (4/5)</option>
+                                    <option>★★★☆☆ (3/5)</option>
+                                    <option>★★☆☆☆ (2/5)</option>
+                                    <option>★☆☆☆☆ (1/5)</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="editDescription" class="form-label">Description</label>
+                        <textarea class="form-control" id="editDescription" rows="4">"Phnom Penh, Cambodia busy capital, sits at the junction of the Mekong and Tonlé Sap rivers. It was a hub for both the Khmer Empire and French colonialists. On its walkable riverfront, lined with parks, restaurants and bars, are the ornate Royal Palace, Silver Pagoda and the National Museum, displaying artifacts from around the country. At the city’s heart is the massive, art deco Central Market."</textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Current Image</label>
+                        <div class="border rounded p-2">
+                            <img src="https://images.unsplash.com/photo-1566576723323-5e9e014ce0d4?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=300&q=80" 
+                                 class="img-fluid" alt="Current image">
+                        </div>
+                        <div class="mt-2">
+                            <label for="editImage" class="form-label">Replace Image</label>
+                            <input type="file" class="form-control" id="editImage">
+                        </div>
+                    </div>
+                    
+                    <div class="d-flex justify-content-between mt-4">
+                        <div>
+                            <button type="button" class="btn btn-outline-danger">
+                                <i class="bi bi-trash me-1"></i>Delete Place
+                            </button>
+                        </div>
+                        <div>
+                            <button type="button" class="btn btn-cancel me-2">Cancel</button>
+                            <button type="submit" class="btn btn-submit">Update Place</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- Confirmation Modal -->
+    <div class="modal fade" id="confirmationModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Confirm Action</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    Are you sure you want to perform this action? This cannot be undone.
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary">Confirm</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Navigation between screens
+        document.querySelectorAll('.nav-link[href^="#"]').forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                const target = this.getAttribute('href');
+                
+                // Hide all sections
+                document.querySelectorAll('section').forEach(section => {
+                    section.style.display = 'none';
+                });
+                
+                // Show target section
+                document.querySelector(target).style.display = 'block';
+                
+                // Update active state in top nav
+                document.querySelectorAll('.navbar-nav .nav-link').forEach(navLink => {
+                    navLink.classList.remove('active');
+                });
+                this.classList.add('active');
+            });
+        });
+        
+        // Initialize the login page as active
+        document.addEventListener('DOMContentLoaded', function() {
+            document.querySelector('#login').style.display = 'block';
+            document.querySelector('.navbar-nav .nav-link[href="#login"]').classList.add('active');
+            
+            // Add event listeners for action buttons
+            document.querySelectorAll('.btn-outline-danger').forEach(button => {
+                button.addEventListener('click', function() {
+                    const modal = new bootstrap.Modal(document.getElementById('confirmationModal'));
+                    modal.show();
+                });
+            });
+        });
+    </script>
+</body>
+</html>
